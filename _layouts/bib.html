@@ -113,7 +113,13 @@
         {% assign proceedings = "inproceedings,incollection" | split: ','%}
         {% assign thesis = "thesis,mastersthesis,phdthesis" | split: ','%}
         {% if entry.type == "article" -%}
-          {%- capture entrytype -%}<em>{{entry.journal}}</em>{%- endcapture -%}
+          {%- capture entrytype -%}
+            <em>{{ entry.journal }}</em>
+            {%- if entry.volume -%}
+              , <em>{{ entry.volume }}</em>{%- if entry.number -%}({{ entry.number }}){%- endif -%}
+            {%- endif -%}
+            {%- if entry.pages -%}, {{ entry.pages | replace: "--", "–" }}{%- endif -%}
+          {%- endcapture -%}
         {%- elsif proceedings contains entry.type -%}
           {%- capture entrytype -%}<em>In {{entry.booktitle}}</em> {%- endcapture -%}
         {%- elsif thesis contains entry.type -%}
@@ -121,11 +127,14 @@
         {%- else -%}
           {%- capture entrytype -%}{%- endcapture -%}
         {%- endif -%}
-        {%- if entry.year -%}
-          {%- capture entryyear -%}{{ " " }}{{entry.year}}{%- endcapture -%}
-        {%- endif -%}
         {% assign entrytype_text = entrytype | strip_html | strip %}
-        {%- capture periodical -%}{{ entrytype }}{%- if entrytype_text != "" and entryyear != "" -%}, {%- endif -%}{{ entryyear }}{%- endcapture -%}
+        {%- capture periodical -%}
+          {{ entrytype }}
+          {%- if entry.year -%}
+            {%- if entrytype_text != "" -%}{{ ", " }}{%- endif -%}
+            {{ entry.year }}
+          {%- endif -%}
+        {%- endcapture -%}
         <div class="periodical">
           {{ periodical | strip }}
         </div>
