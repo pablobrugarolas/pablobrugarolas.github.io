@@ -112,7 +112,7 @@
         </div>
 
         <!-- Journal/Book title and date -->
-        {% assign proceedings = "inproceedings,incollection" | split: ','%}
+        {% assign collections = "inproceedings,incollection,inbook" | split: ','%}
         {% assign thesis = "thesis,mastersthesis,phdthesis" | split: ','%}
         {% if entry.type == "article" -%}
           {%- capture entrytype -%}
@@ -129,8 +129,11 @@
               {%- if entry.institution -%}{{ ", " }}{%- endif -%}Report {{ entry.number }}
             {%- endif -%}
           {%- endcapture -%}
-        {%- elsif proceedings contains entry.type -%}
-          {%- capture entrytype -%}<em>In {{entry.booktitle}}</em> {%- endcapture -%}
+        {%- elsif collections contains entry.type and entry.booktitle -%}
+          {%- capture entrytype -%}
+            In <em>{{ entry.booktitle }}</em>
+            {%- if entry.pages -%}, pp. {{ entry.pages | replace: "--", "–" }}{%- endif -%}
+          {%- endcapture -%}
         {%- elsif thesis contains entry.type -%}
           {%- capture entrytype -%}<em>{{entry.school}}</em> {%- endcapture -%}
         {%- else -%}
